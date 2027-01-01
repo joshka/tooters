@@ -49,7 +49,8 @@ impl Home {
     pub async fn start(&mut self) -> Result<()> {
         info!("Starting home component");
         let auth = Arc::clone(&self.authentication_data);
-        let auth = auth.read().expect("lock poisoned").clone(); // easy way to avoid holding the lock over the await below
+        // easy way to avoid holding the lock over the await below
+        let auth = auth.read().expect("lock poisoned").clone();
         if let Some(auth) = auth {
             let username = auth.account.username.clone();
             let server = auth.config.data.base.trim_start_matches("https://");
@@ -112,9 +113,10 @@ impl Home {
             // let selected = Arc::clone(&self.list_state).read().map_or(0, |s|
             // s.selected().unwrap_or_default());
             if let Some(status) = timeline.get(selected) {
-                let date_format =
-                    format_description::parse("[year]-[month]-[day] [hour]:[minute]:[second]")
-                        .unwrap_or_default();
+                let date_format = format_description::parse_borrowed::<2>(
+                    "[year]-[month]-[day] [hour]:[minute]:[second]",
+                )
+                .unwrap_or_default();
                 let date = status.created_at.format(&date_format).unwrap_or_default();
                 let url = status
                     .reblog
@@ -161,7 +163,7 @@ impl Widget for &Home {
     }
 }
 
-fn format_status(status: &Status, width: u16) -> Text {
+fn format_status(status: &Status, width: u16) -> Text<'_> {
     let account = &status.account;
     let reblog = status.reblog.as_ref();
     let acct = reblog.map_or(account.acct.clone(), |reblog| reblog.account.acct.clone());
