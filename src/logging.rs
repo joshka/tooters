@@ -115,7 +115,7 @@ impl LogMessage {
         }
     }
 
-    fn to_line(&self) -> Line {
+    fn to_line(&self) -> Line<'_> {
         Line::from_iter([
             self.level.as_str().fg(level_color(self.level)),
             " ".into(),

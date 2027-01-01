@@ -20,7 +20,7 @@ impl Config {
         let xdg = xdg::BaseDirectories::with_prefix("tooters")?;
         let config_file = xdg.get_config_file("config.toml");
         let data = toml::from_file(&config_file).with_context(|| {
-            format!("unable to read config file from {}", &config_file.display())
+            format!("unable to read config file from {}", config_file.display())
         })?;
         info!("Loaded config file from {}", &config_file.display());
         Ok(Self { data })
@@ -33,9 +33,8 @@ impl Config {
     pub fn save(&self) -> Result<()> {
         let xdg = xdg::BaseDirectories::with_prefix("tooters")?;
         let config_file = xdg.place_config_file("config.toml")?;
-        toml::to_file(&self.data, &config_file).with_context(|| {
-            format!("unable to write config file to {}", &config_file.display())
-        })?;
+        toml::to_file(&self.data, &config_file)
+            .with_context(|| format!("unable to write config file to {}", config_file.display()))?;
         info!("Saved config file to {}", &config_file.display());
         Ok(())
     }
